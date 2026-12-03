@@ -23,4 +23,3 @@ jobs:
         with:
           name: StudyFlow-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          
