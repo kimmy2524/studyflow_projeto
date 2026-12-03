@@ -1,7 +1,25 @@
 import 'package:flutter/material.dart';
 
-class CadastroScreen extends StatelessWidget {
+
+class CadastroScreen extends StatefulWidget {
   const CadastroScreen({super.key});
+
+  @override
+  State<CadastroScreen> createState() => _CadastroScreenState();
+}
+
+class _CadastroScreenState extends State<CadastroScreen> {
+  final _nomeController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _senhaController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nomeController.dispose();
+    _emailController.dispose();
+    _senhaController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +45,7 @@ class CadastroScreen extends StatelessWidget {
                     Icon(Icons.school, size: 60, color: Color(0xFF6A1B9A)),
                     Text(
                       'StudyFlow',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6A1B9A),
-                      ),
+                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF6A1B9A)),
                     ),
                   ],
                 ),
@@ -43,6 +57,7 @@ class CadastroScreen extends StatelessWidget {
               const Text('Nome completo', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
+                controller: _nomeController,
                 decoration: InputDecoration(
                   hintText: 'Seu nome',
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -53,6 +68,7 @@ class CadastroScreen extends StatelessWidget {
               const Text('E-mail', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
+                controller: _emailController,
                 decoration: InputDecoration(
                   hintText: 'Seuemail@exemplo.com',
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -63,6 +79,7 @@ class CadastroScreen extends StatelessWidget {
               const Text('Senha', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
+                controller: _senhaController,
                 obscureText: true,
                 decoration: InputDecoration(
                   hintText: 'Crie uma senha',
@@ -80,7 +97,9 @@ class CadastroScreen extends StatelessWidget {
                     backgroundColor: const Color(0xFF6A1B9A),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                  onPressed: () => Navigator.pushReplacementNamed(context, '/main'),
+                onPressed: () {
+  Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+},
                   child: const Text('Cadastrar', style: TextStyle(fontSize: 16, color: Colors.white)),
                 ),
               ),
