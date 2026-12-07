@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../user_session.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -14,11 +15,11 @@ class HomeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Column(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Olá, Eugênio! 👋', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                    Text('Que bom te ver por aqui!', style: TextStyle(color: Colors.grey)),
+                    Text('Olá, ${UserSession.nomeAtual}! 👋', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    const Text('Que bom te ver por aqui!', style: TextStyle(color: Colors.grey)),
                   ],
                 ),
                 IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none, size: 28)),

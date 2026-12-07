@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../user_session.dart';
 
 class CadastroScreen extends StatefulWidget {
   const CadastroScreen({super.key});
@@ -97,9 +97,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
                     backgroundColor: const Color(0xFF6A1B9A),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                onPressed: () {
-  Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
-},
+                  onPressed: () {
+                    UserSession.cadastrar(
+                      _nomeController.text,
+                      _emailController.text,
+                      _senhaController.text,
+                    );
+                    Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+                  },
                   child: const Text('Cadastrar', style: TextStyle(fontSize: 16, color: Colors.white)),
                 ),
               ),
