@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../user_session.dart';
+import '../main.dart';
 
 class CadastroScreen extends StatefulWidget {
   const CadastroScreen({super.key});
@@ -12,50 +13,36 @@ class _CadastroScreenState extends State<CadastroScreen> {
   final _nomeController = TextEditingController();
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
+  bool _ocultarSenha = true;
 
-  @override
-  void dispose() {
-    _nomeController.dispose();
-    _emailController.dispose();
-    _senhaController.dispose();
-    super.dispose();
+  Future<void> _cadastrar() async {
+    await UserSession.cadastrar(
+      _nomeController.text,
+      _emailController.text,
+      _senhaController.text,
+    );
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      (route) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left, color: Colors.black, size: 30),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      appBar: AppBar(backgroundColor: Colors.white, elevation: 0),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 10.0),
+          padding: const EdgeInsets.all(28.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Center(
-                child: Column(
-                  children: [
-                    Icon(Icons.school, size: 60, color: Color(0xFF6A1B9A)),
-                    Text(
-                      'StudyFlow',
-                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF6A1B9A)),
-                    ),
-                  ],
-                ),
-              ),
+              const Icon(Icons.school, size: 68, color: Color(0xFF6A1B9A)),
+              const SizedBox(height: 12),
+              const Text('Criar Conta', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
               const SizedBox(height: 28),
-              const Text('Criar conta', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              const Text('Preencha os dados para começar', style: TextStyle(color: Colors.black54)),
-              const SizedBox(height: 20),
-              const Text('Nome completo', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
               TextField(
                 controller: _nomeController,
                 decoration: InputDecoration(
@@ -65,30 +52,30 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('E-mail', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
               TextField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  hintText: 'Seuemail@exemplo.com',
+                  hintText: 'Seu e-mail',
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Senha', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
               TextField(
                 controller: _senhaController,
-                obscureText: true,
+                obscureText: _ocultarSenha,
                 decoration: InputDecoration(
                   hintText: 'Crie uma senha',
-                  suffixIcon: const Icon(Icons.visibility_outlined),
+                  suffixIcon: IconButton(
+                    icon: Icon(_ocultarSenha ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _ocultarSenha = !_ocultarSenha),
+                  ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -97,15 +84,8 @@ class _CadastroScreenState extends State<CadastroScreen> {
                     backgroundColor: const Color(0xFF6A1B9A),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                  onPressed: () {
-                    UserSession.cadastrar(
-                      _nomeController.text,
-                      _emailController.text,
-                      _senhaController.text,
-                    );
-                    Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
-                  },
-                  child: const Text('Cadastrar', style: TextStyle(fontSize: 16, color: Colors.white)),
+                  onPressed: _cadastrar,
+                  child: const Text('Cadastrar', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

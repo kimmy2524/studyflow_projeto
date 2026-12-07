@@ -1,125 +1,97 @@
 import 'package:flutter/material.dart';
+import '../user_session.dart';
+import '../main.dart';
 import 'cadastro.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _emailController = TextEditingController();
+  final _senhaController = TextEditingController();
+  bool _ocultarSenha = true;
+
+  Future<void> _fazerLogin() async {
+    final ok = await UserSession.entrar(_emailController.text, _senhaController.text);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Senha incorreta para este e-mail.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 40.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-              const Icon(Icons.school, size: 72, color: Color(0xFF6A1B9A)),
-              const Text(
-                'StudyFlow',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF6A1B9A),
-                ),
-              ),
-              const SizedBox(height: 40),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Bem vindo de volta!',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      'Faça login para continuar',
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('E-mail', style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Seuemail@exemplo.com',
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Senha', style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  hintText: 'Digite sua senha',
-                  suffixIcon: const Icon(Icons.visibility_outlined),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A1B9A),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.school, size: 76, color: Color(0xFF6A1B9A)),
+                const SizedBox(height: 12),
+                const Text('StudyFlow', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF6A1B9A))),
+                const SizedBox(height: 6),
+                const Text('Organize seus estudos em um só lugar', style: TextStyle(color: Colors.grey)),
+                const SizedBox(height: 32),
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    hintText: 'Digite seu e-mail',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                  onPressed: () => Navigator.pushReplacementNamed(context, '/main'),
-                  child: const Text('Entrar', style: TextStyle(fontSize: 16, color: Colors.white)),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  children: [
-                    Expanded(child: Divider()),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('ou', style: TextStyle(color: Colors.grey)),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _senhaController,
+                  obscureText: _ocultarSenha,
+                  decoration: InputDecoration(
+                    hintText: 'Digite sua senha',
+                    suffixIcon: IconButton(
+                      icon: Icon(_ocultarSenha ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      onPressed: () => setState(() => _ocultarSenha = !_ocultarSenha),
                     ),
-                    Expanded(child: Divider()),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF6A1B9A), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
                   ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6A1B9A),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: _fazerLogin,
+                    child: const Text('Entrar', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CadastroScreen()),
-                    );
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const CadastroScreen()));
                   },
-                  child: const Text(
-                    'Criar Conta',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF6A1B9A), fontWeight: FontWeight.bold),
-                  ),
+                  child: const Text('Não tem uma conta? Cadastre-se', style: TextStyle(color: Color(0xFF6A1B9A))),
                 ),
-              ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () {},
-                child: const Text('Esqueceu sua senha?', style: TextStyle(color: Color(0xFF6A1B9A))),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
