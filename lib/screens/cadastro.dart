@@ -14,14 +14,49 @@ class _CadastroScreenState extends State<CadastroScreen> {
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
   bool _ocultarSenha = true;
+  bool _carregando = false;
+
+  @override
+  void dispose() {
+    _nomeController.dispose();
+    _emailController.dispose();
+    _senhaController.dispose();
+    super.dispose();
+  }
+
+  void _mostrarMensagem(String texto, {Color cor = Colors.redAccent}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(texto), backgroundColor: cor),
+    );
+  }
 
   Future<void> _cadastrar() async {
-    await UserSession.cadastrar(
-      _nomeController.text,
-      _emailController.text,
-      _senhaController.text,
-    );
+    final nome = _nomeController.text.trim();
+    final email = _emailController.text.trim();
+    final senha = _senhaController.text;
+
+    if (nome.isEmpty || email.isEmpty || senha.isEmpty) {
+      _mostrarMensagem('Preencha todos os campos para continuar.');
+      return;
+    }
+
+    if (!email.contains('@') || !email.contains('.')) {
+      _mostrarMensagem('Digite um e-mail válido.');
+      return;
+    }
+
+    setState(() => _carregando = true);
+
+    final sucesso = await UserSession.cadastrar(nome, email, senha);
+
     if (!mounted) return;
+    setState(() => _carregando = false);
+
+    if (!sucesso) {
+      _mostrarMensagem('Este e-mail já está cadastrado.');
+      return;
+    }
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
@@ -41,10 +76,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
             children: [
               const Icon(Icons.school, size: 68, color: Color(0xFF6A1B9A)),
               const SizedBox(height: 12),
-              const Text('Criar Conta', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+              const Text(
+                'Criar Conta',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 28),
               TextField(
                 controller: _nomeController,
+                textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   hintText: 'Seu nome',
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -84,8 +123,17 @@ class _CadastroScreenState extends State<CadastroScreen> {
                     backgroundColor: const Color(0xFF6A1B9A),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
-                  onPressed: _cadastrar,
-                  child: const Text('Cadastrar', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  onPressed: _carregando ? null : _cadastrar,
+                  child: _carregando
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        )
+                      : const Text(
+                          'Cadastrar',
+                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
                 ),
               ),
             ],
@@ -95,3 +143,4 @@ class _CadastroScreenState extends State<CadastroScreen> {
     );
   }
 }
+

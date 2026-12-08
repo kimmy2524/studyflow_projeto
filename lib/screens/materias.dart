@@ -31,7 +31,9 @@ class _MateriasScreenState extends State<MateriasScreen> {
             onPressed: () async {
               if (nomeCtrl.text.trim().isNotEmpty) {
                 setState(() {
+                  final materiaId = DateTime.now().millisecondsSinceEpoch;
                   UserSession.materias.add({
+                    'id': materiaId,
                     'title': nomeCtrl.text.trim(),
                     'subtitle': '0 Atividades · 0 prova',
                     'color': 0xFF6A1B9A,
@@ -124,19 +126,28 @@ class _MateriasScreenState extends State<MateriasScreen> {
                         title: Text(item['title'], style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text(item['subtitle'], style: const TextStyle(color: Colors.grey)),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.push(
+                        onTap: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) => DetalheMateriaScreen(
-                                materiaTitle: item['title'],
-                                subtitle: item['subtitle'],
+                                materiaId: item['id'] is num
+                                    ? (item['id'] as num).toInt()
+                                    : null,
+                                materiaTitle: item['title']?.toString() ?? '',
+                                subtitle: item['subtitle']?.toString() ?? '',
                                 color: cor,
                                 icon: iconeMateria,
-                                progress: (item['progress'] as num).toDouble(),
+                                progress: (item['progress'] is num)
+                                    ? (item['progress'] as num).toDouble()
+                                    : 0.0,
+                                p1Inicial: (item['p1'] is num)
+                                    ? (item['p1'] as num).toDouble()
+                                    : 0.0,
                               ),
                             ),
                           );
+                          if (mounted) setState(() {});
                         },
                       ),
                     );

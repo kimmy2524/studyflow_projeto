@@ -65,14 +65,15 @@ class UserSession {
     }
   }
 
-  static Future<void> cadastrar(String nome, String email, String senha) async {
-    final novoNome = nome.trim().isEmpty ? 'Estudante' : nome.trim();
-    final novoEmail = email.trim().isEmpty ? 'usuario@exemplo.com' : email.trim();
-    await DatabaseService.inserirUsuario(novoNome, novoEmail, senha);
-    nomeAtual = novoNome;
-    emailAtual = novoEmail;
+  static Future<bool> cadastrar(String nome, String email, String senha) async {
+  final sucesso = await DatabaseService.inserirUsuario(nome, email, senha);
+  if (!sucesso) return false;
+
+    emailAtual = email.trim().toLowerCase();
+  nomeAtual = nome.trim();
     await carregarDados();
     await salvarTudo();
+    return true;
   }
 
   static Future<bool> entrar(String email, String senha) async {

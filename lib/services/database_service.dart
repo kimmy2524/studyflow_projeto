@@ -12,6 +12,8 @@ class DatabaseService {
     return _db!;
   }
 
+  static String _normalizarEmail(String email) => email.trim().toLowerCase();
+
   static Future<Database> _initDB() async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'studyflow.db');
@@ -57,13 +59,30 @@ class DatabaseService {
     );
   }
 
-  static Future<void> inserirUsuario(String nome, String email, String senha) async {
+  // ==================== USUÁRIOS ====================
+
+  /// Retorna true se cadastrou com sucesso, ou false se o e-mail já existir.
+  static Future<bool> inserirUsuario(
+    String nome,
+    String email,
+    String senha,
+  ) async {
     final db = await database;
+    final emailNorm = _normalizarEmail(email);
+
+    final existente = await buscarUsuario(emailNorm);
+    if (existente != null) return false;
+
     await db.insert(
       'usuarios',
-      {'nome': nome, 'email': email, 'senha': senha},
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      {
+        'nome': nome.trim(),
+        'email': emailNorm,
+        'senha': senha,
+      },
+      conflictAlgorithm: ConflictAlgorithm.abort,
     );
+    return true;
   }
 
   static Future<RegistroMap?> buscarUsuario(String email) async {
@@ -71,22 +90,28 @@ class DatabaseService {
     final res = await db.query(
       'usuarios',
       where: 'LOWER(email) = ?',
-      whereArgs: [email.toLowerCase()],
+      whereArgs: [_normalizarEmail(email)],
       limit: 1,
     );
-    return res.isNotEmpty ? res.first : null;
+    return res.isNotEmpty ? RegistroMap.from(res.first) : null;
   }
+
+  // ==================== TAREFAS ====================
 
   static Future<List<RegistroMap>> listarTarefas(String userEmail) async {
     final db = await database;
-    final rows = await db.query('tarefas', where: 'user_email = ?', whereArgs: [userEmail]);
+    final rows = await db.query(
+      'tarefas',
+      where: 'LOWER(user_email) = ?',
+      whereArgs: [_normalizarEmail(userEmail)],
+    );
     return rows.map((e) => RegistroMap.from(e)).toList();
   }
 
   static Future<int> inserirTarefa(String userEmail, RegistroMap tarefa) async {
     final db = await database;
     return await db.insert('tarefas', {
-      'user_email': userEmail,
+      'user_email': _normalizarEmail(userEmail),
       'titulo': tarefa['titulo'],
       'data': tarefa['data'],
       'tag': tarefa['tag'],
@@ -97,19 +122,39 @@ class DatabaseService {
 
   static Future<void> atualizarStatusTarefa(int id, int novoStatus) async {
     final db = await database;
-    await db.update('tarefas', {'status': novoStatus}, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'tarefas',
+      {'status': novoStatus},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
+
+  static Future<void> deletarTarefa(int id) async {
+    final db = await database;
+    await db.delete(
+      'tarefas',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ==================== MATÉRIAS ====================
 
   static Future<List<RegistroMap>> listarMaterias(String userEmail) async {
     final db = await database;
-    final rows = await db.query('materias', where: 'user_email = ?', whereArgs: [userEmail]);
+    final rows = await db.query(
+      'materias',
+      where: 'LOWER(user_email) = ?',
+      whereArgs: [_normalizarEmail(userEmail)],
+    );
     return rows.map((e) => RegistroMap.from(e)).toList();
   }
 
   static Future<int> inserirMateria(String userEmail, RegistroMap materia) async {
     final db = await database;
     return await db.insert('materias', {
-      'user_email': userEmail,
+      'user_email': _normalizarEmail(userEmail),
       'title': materia['title'],
       'subtitle': materia['subtitle'],
       'color': materia['color'],
@@ -117,5 +162,34 @@ class DatabaseService {
       'progress': materia['progress'],
       'p1': materia['p1'],
     });
+  }
+
+  static Future<void> atualizarMateria(
+    int id, {
+    double? p1,
+    double? progress,
+  }) async {
+    final db = await database;
+    final campos = <String, dynamic>{};
+    if (p1 != null) campos['p1'] = p1;
+    if (progress != null) campos['progress'] = progress;
+
+    if (campos.isEmpty) return;
+
+    await db.update(
+      'materias',
+      campos,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  static Future<void> deletarMateria(int id) async {
+    final db = await database;
+    await db.delete(
+      'materias',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }
