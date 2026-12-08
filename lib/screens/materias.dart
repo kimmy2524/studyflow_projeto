@@ -102,7 +102,10 @@ class _MateriasScreenState extends State<MateriasScreen> {
                       return Icons.book;
                     }
 
-                    final iconeMateria = _getIcon((item['icon'] as num).toInt());
+                    final codePoint = item['icon'] is num
+                        ? (item['icon'] as num).toInt()
+                        : Icons.book.codePoint;
+                    final iconeMateria = _getIcon(codePoint);
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
