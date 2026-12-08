@@ -12,6 +12,8 @@ class MateriasScreen extends StatefulWidget {
 class _MateriasScreenState extends State<MateriasScreen> {
   String _busca = '';
 
+  IconData? get icone => null;
+
   void _adicionarMateria() {
     final nomeCtrl = TextEditingController();
     showDialog(
@@ -90,7 +92,18 @@ class _MateriasScreenState extends State<MateriasScreen> {
                   itemBuilder: (context, index) {
                     final item = filtradas[index];
                     final cor = Color(item['color']);
-                    final icone = IconData(item['icon'], fontFamily: 'MaterialIcons');
+                    IconData _getIcon(int codePoint) {
+                      if (codePoint == Icons.storage.codePoint) return Icons.storage;
+                      if (codePoint == Icons.dns.codePoint) return Icons.dns;
+                      if (codePoint == Icons.code.codePoint) return Icons.code;
+                      if (codePoint == Icons.engineering.codePoint) return Icons.engineering;
+                      if (codePoint == Icons.memory.codePoint) return Icons.memory;
+                      if (codePoint == Icons.hub.codePoint) return Icons.hub;
+                      return Icons.book;
+                    }
+
+                    final iconeMateria = _getIcon((item['icon'] as num).toInt());
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
@@ -103,7 +116,7 @@ class _MateriasScreenState extends State<MateriasScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(12)),
-                          child: Icon(icone, color: Colors.white, size: 28),
+                          child: Icon(iconeMateria, color: Colors.white, size: 28),
                         ),
                         title: Text(item['title'], style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text(item['subtitle'], style: const TextStyle(color: Colors.grey)),
@@ -116,7 +129,7 @@ class _MateriasScreenState extends State<MateriasScreen> {
                                 materiaTitle: item['title'],
                                 subtitle: item['subtitle'],
                                 color: cor,
-                                icon: icone,
+                                icon: iconeMateria,
                                 progress: (item['progress'] as num).toDouble(),
                               ),
                             ),
